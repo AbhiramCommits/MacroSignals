@@ -111,6 +111,12 @@ This is research code, not investment advice.
 
 ## What I learned
 
-- TODO
-- TODO
-- TODO
+- **A Sharpe ratio needs an interval.** My composite signal has a net Sharpe of 0.22, but the 95% interval runs from -0.19 to
+  0.64. I can't claim an edge.
+- **Costs were not the excuse.** Even with no trading costs the composite only reaches 0.29.
+- **Revisions are large.** US payrolls were revised by 76 thousand jobs on average and by 726 thousand at most, so a backtest has
+  to know what was published at the time.
+- **A signal with no edge can't show look-ahead bias.** Using revised data gave no measurable gain here. That doesn't make
+  look-ahead harmless, because there was little for it to inflate.
+- **Data checks earn their place on real data.** My gate stopped a run because the Japan series hadn't been updated for months. I
+  ended the sample earlier instead of ignoring it.
