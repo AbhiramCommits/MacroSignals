@@ -3,5 +3,5 @@ missing_series,pass,0,
 stale_series,pass,0,
 gap_in_history,pass,0,
 constant_series,pass,0,
-zscore_outlier,pass,0,
+zscore_outlier,warn,3,"EA_CPI, JP_INDPRO, US_PAYROLLS"
 future_vintage,pass,0,

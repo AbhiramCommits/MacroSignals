@@ -11,6 +11,7 @@ jobs:
   pipeline:
     runs-on: ubuntu-latest
     env:
+      SOURCE: fixture # synthetic test data, so CI doesn't depend on FRED
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
     steps:
@@ -23,6 +24,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: |
+            any::tidyverse
             any::testthat
             any::lintr
           needs: check
@@ -32,28 +34,18 @@ jobs:
       - name: Install system libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev
+          sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev \
+            libfontconfig1-dev libfreetype-dev libharfbuzz-dev libfribidi-dev \
+            libpng-dev libtiff-dev libjpeg-dev
 
       - name: Run pipeline, tests and lints
-        run: make deps ingest validate research test lint
+        run: make deps ingest validate research look-ahead test lint
 
       - name: Render report and build workbook
         run: make report excel
 
-      - name: Upload results
+      - name: Upload fixture output
         uses: actions/upload-artifact@v4
         with:
-          name: macrosignals-results
-          path: results/
-
-      - name: Upload report
-        uses: actions/upload-artifact@v4
-        with:
-          name: macrosignals-report
-          path: reports/out/
-
-      - name: Upload workbook
-        uses: actions/upload-artifact@v4
-        with:
-          name: macrosignals-workbook
-          path: excel/MacroSignals_Desk.xlsx
+          name: macrosignals-fixture-output
+          path: build/fixture/

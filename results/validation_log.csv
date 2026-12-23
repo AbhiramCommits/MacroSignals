@@ -1,1 +1,4 @@
 run_id,checked_at,series_id,check_name,severity,message
+run_20230630_b652a7c5,2023-06-30T23:59:59Z,EA_CPI,zscore_outlier,warn,8 reviewed outlier(s) between 2022-09-30 and 2023-05-31
+run_20230630_b652a7c5,2023-06-30T23:59:59Z,JP_INDPRO,zscore_outlier,warn,1 reviewed outlier(s) between 2020-05-31 and 2020-05-31
+run_20230630_b652a7c5,2023-06-30T23:59:59Z,US_PAYROLLS,zscore_outlier,warn,6 reviewed outlier(s) between 2020-03-31 and 2020-08-31

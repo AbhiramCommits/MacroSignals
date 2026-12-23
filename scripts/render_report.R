@@ -23,7 +23,7 @@ params_path <- if (!is.null(opts$params)) opts$params else "config/params.yml"
 results_dir <- if (!is.null(opts$results)) opts$results else "results"
 out_path <- if (!is.null(opts$out)) opts$out else
   "reports/out/research_report.html"
-db_path <- if (!is.null(opts$db)) opts$db else "data/macrosignals.sqlite"
+db_path <- if (!is.null(opts$db)) opts$db else "data/real.sqlite"
 
 summary_file <- file.path(results_dir, "run_summary.json")
 if (!file.exists(summary_file)) {

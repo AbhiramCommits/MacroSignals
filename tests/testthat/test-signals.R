@@ -31,7 +31,7 @@ test_that("carry z-scores are standardised at every rebalance date", {
   on.exit(ms_close_db(h))
   prices <- db_query(h$con, "SELECT * FROM prices")
   prices$obs_date <- as.Date(prices$obs_date)
-  params <- load_params(file.path(MS_ROOT, "config", "params.yml"))
+  params <- load_params(file.path(MS_ROOT, "config", "fixture.yml"))
   dates <- rebalance_dates(prices, 252)
   carry <- signal_carry(prices, params, dates)
   stats <- tapply(carry$zscore, carry$as_of_date, function(z) {
@@ -46,7 +46,7 @@ test_that("carry z-scores are standardised at every rebalance date", {
 test_that("the macro signal cannot see vintages published after the decision date", {
   h <- ms_new_db()
   on.exit(ms_close_db(h))
-  params <- load_params(file.path(MS_ROOT, "config", "params.yml"))
+  params <- load_params(file.path(MS_ROOT, "config", "fixture.yml"))
   meta <- db_query(h$con, "SELECT * FROM instrument_meta ORDER BY instrument_id")
   decision <- as.Date("2020-06-30")
   dates <- c(as.Date("2020-06-30"))

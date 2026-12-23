@@ -14,7 +14,7 @@ params:
   run_id: "run_20261113_demo"
   params_path: "config/params.yml"
   results_dir: "results"
-  db_path: "data/macrosignals.sqlite"
+  db_path: "data/real.sqlite"
   as_of: "2026-11-13"
 ---
 
@@ -212,6 +212,16 @@ net %>%
   kable(caption = paste0("Net-of-cost metrics (", params_yaml$cost_bp, " bp)"))
 ```
 
+The Sharpe ratios are uncertain. The table gives 95% block-bootstrap intervals.
+
+```{r sharpe-intervals}
+readr::read_csv(file.path(results_dir, "sharpe_intervals.csv"), show_col_types = FALSE) %>%
+  filter(basis == "net") %>%
+  transmute(Signal = signal_name, `Net Sharpe` = fmt_num(estimate),
+            `95% interval` = paste(fmt_num(lower), "to", fmt_num(upper))) %>%
+  kable(caption = "Net Sharpe ratios with 95% intervals")
+```
+
 ```{r gross-table}
 gross %>%
   transmute(
@@ -254,6 +264,18 @@ sens %>%
   kable(caption = "Cost-sensitivity grid (net)")
 ```
 
+# Look-ahead bias
+
+The macro and composite signals, rerun on data nobody had at the time.
+
+```{r look-ahead}
+readr::read_csv(file.path(results_dir, "look_ahead.csv"), show_col_types = FALSE) %>%
+  transmute(Signal = signal_name, Data = data, `Net Sharpe` = fmt_num(net_sharpe),
+            `Gain over as published` = fmt_num(gain),
+            `95% interval` = paste(fmt_num(gain_lower), "to", fmt_num(gain_upper))) %>%
+  kable(caption = "Net Sharpe by data version")
+```
+
 # Latest ranked cross-section
 
 Rank 1 is the most attractive composite signal at the final rebalance date.
@@ -271,16 +293,15 @@ ranked %>%
 
 # Reproducibility
 
-Every number in this report was produced by `scripts/run_research.R` from the
-seeded deterministic fixtures. The parameter file is version controlled and its
-MD5 is recorded in the run summary.
+The numbers come from `scripts/run_research.R` and the database named below. The
+parameter file is version controlled and its MD5 is recorded in the run summary.
 
 ```{r reproducibility}
 cat("Run id           :", run_id, "\n")
 cat("As-of date       :", params$as_of, "\n")
 cat("Params file      :", params$params_path, "\n")
 cat("Params MD5       :", hash, "\n")
-cat("Fixture seed     :", params_yaml$seed, "\n")
+cat("Database         :", db_path, "\n")
 cat("R version        :", R.version.string, "\n")
 cat("Platform         :", R.version$platform, "\n")
 cat("Rebalance        :", params_yaml$rebalance, "\n")

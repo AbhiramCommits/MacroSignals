@@ -25,7 +25,7 @@ params_path <- if (!is.null(opts$params)) opts$params else "config/params.yml"
 params <- load_params(params_path)
 as_of_date <- if (!is.null(opts[["as-of"]])) as.Date(opts[["as-of"]]) else
   as.Date(params$as_of)
-db_path <- if (!is.null(opts$db)) opts$db else "data/macrosignals.sqlite"
+db_path <- if (!is.null(opts$db)) opts$db else "data/real.sqlite"
 results_dir <- if (!is.null(opts$results)) opts$results else "results"
 ensure_dir(results_dir)
 
@@ -108,6 +108,16 @@ curves <- backtests$curves
 curves$run_id <- run_id
 readr::write_csv(curves, file.path(results_dir, "equity_curve.csv"))
 
+# Sharpe ratios with block-bootstrap confidence intervals.
+intervals <- do.call(rbind, lapply(names(backtests$pnl), function(nm) {
+  pnl <- backtests$pnl[[nm]]
+  rbind(
+    data.frame(signal_name = nm, basis = "gross", sharpe_interval(pnl$gross_pnl)),
+    data.frame(signal_name = nm, basis = "net", sharpe_interval(pnl$net_pnl))
+  )
+}))
+readr::write_csv(intervals, file.path(results_dir, "sharpe_intervals.csv"))
+
 # Latest ranked cross-section.
 latest_date <- max(all_signals$as_of_date)
 latest <- all_signals[all_signals$as_of_date == latest_date, ]
@@ -187,7 +197,6 @@ summary_list <- list(
   as_of = as.character(as_of_date),
   params_hash = hash,
   params_file = params_path,
-  seed = params$seed,
   r_version = R.version.string,
   platform = R.version$platform,
   counts = list(
@@ -223,14 +232,14 @@ summary_list <- list(
 write_json(summary_list, file.path(results_dir, "run_summary.json"))
 
 # ---------------------------------------------------------------------------
-# 5. Console report, saved verbatim
+# 5. Console report
 # ---------------------------------------------------------------------------
 console <- capture.output({
   cat("MacroSignals research run\n")
   cat("  run id     :", run_id, "\n")
   cat("  as of      :", format(as_of_date, "%Y-%m-%d"), "\n")
   cat("  params hash:", hash, "\n")
-  cat("  seed       :", params$seed, "\n\n")
+  cat("\n")
   cat("Validation summary\n")
   print(validation$summary, row.names = FALSE)
   cat("\nNet-of-cost performance (cost =", params$cost_bp, "bp)\n")
@@ -242,6 +251,8 @@ console <- capture.output({
   print(as.data.frame(gross[, c("signal_name", "ann_return", "ann_vol",
                                 "sharpe", "max_dd", "ann_turnover")]),
         digits = 4, row.names = FALSE)
+  cat("\nSharpe, 95% block-bootstrap interval\n")
+  print(intervals, digits = 3, row.names = FALSE)
   cat("\nCost sensitivity (net Sharpe)\n")
   sens <- tidyr::pivot_wider(
     sensitivity[, c("signal_name", "cost_bp", "sharpe")],

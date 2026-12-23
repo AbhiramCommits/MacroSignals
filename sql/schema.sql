@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS prices (
     instrument_id TEXT NOT NULL,
     obs_date      TEXT NOT NULL,
     px_last       REAL NOT NULL,
-    carry_bp      REAL NOT NULL,
+    carry_bp      REAL, -- NULL when an instrument has no carry data
     PRIMARY KEY (instrument_id, obs_date),
     FOREIGN KEY (instrument_id) REFERENCES instrument_meta (instrument_id)
 );

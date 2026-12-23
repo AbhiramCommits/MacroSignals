@@ -1,6 +1,9 @@
 # Databases
 *.sqlite
-data/*.sqlite
+data/
+
+# Output of SOURCE=fixture
+build/
 
 # R session artefacts
 .Rhistory

@@ -5,7 +5,7 @@
 #'
 #' @param path Path to the SQLite file. Parent directories are created.
 #' @return An open DBI connection.
-db_connect <- function(path = "data/macrosignals.sqlite") {
+db_connect <- function(path = "data/real.sqlite") {
   path <- normalizePath(path, mustWork = FALSE)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   DBI::dbConnect(RSQLite::SQLite(), path)

@@ -10,7 +10,7 @@ args <- commandArgs(trailingOnly = TRUE)
 if (file.exists("R/utils.R")) source("R/utils.R")
 maybe_help(
   args,
-  "Usage: Rscript scripts/validate.R [--db PATH] [--as-of DATE] [--fixtures DIR] [--out CSV]",
+  "Usage: Rscript scripts/validate.R [--db PATH] [--as-of DATE] [--params FILE] [--fixtures DIR] [--out CSV]",
   paste("Runs six named checks against the vintage store.",
         "--fixtures DIR rebuilds a scratch database from that fixture set",
         "(used to demonstrate the gate on inst/fixtures/broken).",
@@ -22,10 +22,11 @@ root <- project_root()
 setwd(root)
 for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f)
 
-params <- load_params("config/params.yml")
+params_path <- if (!is.null(opts$params)) opts$params else "config/params.yml"
+params <- load_params(params_path)
 as_of_date <- if (!is.null(opts[["as-of"]])) as.Date(opts[["as-of"]]) else
   as.Date(params$as_of)
-db_path <- if (!is.null(opts$db)) opts$db else "data/macrosignals.sqlite"
+db_path <- if (!is.null(opts$db)) opts$db else "data/real.sqlite"
 
 if (!is.null(opts$fixtures)) {
   db_path <- if (!is.null(opts$db)) opts$db else "data/validation_scratch.sqlite"
@@ -41,7 +42,7 @@ if (!file.exists(db_path)) {
 con <- db_connect(db_path)
 on.exit(DBI::dbDisconnect(con), add = TRUE)
 
-hash <- params_hash("config/params.yml")
+hash <- params_hash(params_path)
 run_id <- if (!is.null(opts[["run-id"]])) opts[["run-id"]] else
   make_run_id(as_of_date, hash)
 
