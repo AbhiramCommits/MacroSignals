@@ -13,7 +13,7 @@ daily_returns <- function(prices, instrument_meta = NULL) {
     }
     n <- nrow(rows)
     px_ret <- c(0, sign * (rows$px_last[-1] / rows$px_last[-n] - 1))
-    carry_ret <- rows$carry_bp / 1e4 / 252
+    carry_ret <- carry_accrual(rows$carry_bp)
     out[[inst]] <- data.frame(
       instrument_id = inst,
       obs_date = rows$obs_date,

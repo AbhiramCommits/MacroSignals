@@ -2,9 +2,9 @@
 # This file is version controlled: its MD5 is printed in every report and
 # written to results/run_summary.json as the params hash.
 
-seed: 20261114
-as_of: "2026-11-13"
-start_date: "2018-11-01"
+as_of: "2023-06-30"        # FRED's Japan series went stale after this
+start_date: "2004-01-02"
+macro_start: "2002-01-01"  # first month of macro history to load
 
 # Rolling cross-sectional standardisation
 zscore:
@@ -46,3 +46,13 @@ validation:
   zscore_outlier_k: 8
   zscore_min_periods: 12
   forbidden_future_vintages: true
+  # Extreme values that were checked and are real. They are logged as warnings.
+  reviewed_outliers:
+    - series: [US_PAYROLLS, JP_INDPRO]
+      from: "2020-03-01"
+      to: "2021-12-31"
+      reason: COVID-19 shutdowns and reopening
+    - series: [EA_CPI]
+      from: "2021-10-01"
+      to: "2023-06-30"
+      reason: the 2022 rise in euro area inflation

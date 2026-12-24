@@ -143,6 +143,18 @@ robust_outliers <- function(dates, values, window, min_periods, k) {
   do.call(rbind, flags)
 }
 
+# Real shocks look like data errors. Outliers inside a date range that someone has
+# checked and listed in the parameters are logged as warnings instead of blocking.
+reviewed_outlier <- function(series_id, dates, reviewed) {
+  hit <- rep(FALSE, length(dates))
+  for (r in reviewed) {
+    if (series_id %in% unlist(r$series)) {
+      hit <- hit | (dates >= as.Date(r$from) & dates <= as.Date(r$to))
+    }
+  }
+  hit
+}
+
 check_outliers <- function(meta, visible, cfg) {
   out <- list()
   for (sid in meta$series_id) {
@@ -155,6 +167,17 @@ check_outliers <- function(meta, visible, cfg) {
       min_periods = as.integer(cfg$zscore_min_periods),
       k = cfg$zscore_outlier_k
     )
+    if (nrow(flags) == 0) next
+    reviewed <- reviewed_outlier(sid, flags$obs_date, cfg$reviewed_outliers)
+    if (any(reviewed)) {
+      out[[length(out) + 1]] <- validation_row(
+        sid, "zscore_outlier", "warn",
+        sprintf("%d reviewed outlier(s) between %s and %s", sum(reviewed),
+                format(min(flags$obs_date[reviewed]), "%Y-%m-%d"),
+                format(max(flags$obs_date[reviewed]), "%Y-%m-%d"))
+      )
+    }
+    flags <- flags[!reviewed, ]
     if (nrow(flags) == 0) next
     worst <- flags[which.max(abs(flags$z)), ]
     out[[length(out) + 1]] <- validation_row(

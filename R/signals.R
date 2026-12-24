@@ -81,6 +81,11 @@ signal_carry <- function(prices, params, dates = NULL) {
                as.vector(t(raw)), as.vector(t(z)), "carry")
 }
 
+#' Daily carry accrual; instruments without carry data accrue nothing.
+carry_accrual <- function(carry_bp) {
+  ifelse(is.na(carry_bp), 0, carry_bp) / 1e4 / 252
+}
+
 #' Total-return index from prices plus the daily carry accrual.
 total_return_matrix <- function(prices, instrument_meta = NULL) {
   prices <- prices[order(prices$instrument_id, prices$obs_date), ]
@@ -98,7 +103,7 @@ total_return_matrix <- function(prices, instrument_meta = NULL) {
     }
     n <- nrow(rows)
     ret <- c(0, sign * (rows$px_last[-1] / rows$px_last[-n] - 1)) +
-      rows$carry_bp / 1e4 / 252
+      carry_accrual(rows$carry_bp)
     ret[[1]] <- 0
     tri[, inst] <- cumprod(1 + ret)
   }
@@ -151,9 +156,9 @@ signal_momentum <- function(prices, instrument_meta, params, dates = NULL) {
 # Map each macro series to the country factor it measures.
 macro_country <- function(series_id) {
   out <- rep(NA_character_, length(series_id))
-  out[series_id %in% c("US_CPI", "US_PAYROLLS", "US_PMI")] <- "US"
+  out[series_id %in% c("US_CPI", "US_PAYROLLS", "US_PMI", "US_INDPRO")] <- "US"
   out[series_id %in% c("EA_CPI", "EA_PMI")] <- "EA"
-  out[series_id %in% c("JP_CPI")] <- "JP"
+  out[series_id %in% c("JP_CPI", "JP_INDPRO")] <- "JP"
   out
 }
 

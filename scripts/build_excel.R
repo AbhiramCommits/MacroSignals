@@ -19,14 +19,15 @@ for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f)
 
 results_dir <- if (!is.null(opts$results)) opts$results else "results"
 out_path <- if (!is.null(opts$out)) opts$out else "excel/MacroSignals_Desk.xlsx"
-db_path <- if (!is.null(opts$db)) opts$db else "data/macrosignals.sqlite"
+db_path <- if (!is.null(opts$db)) opts$db else "data/real.sqlite"
 
 if (!file.exists(file.path(results_dir, "metrics.csv"))) {
   stop("Missing results/metrics.csv. Run `make research` first.", call. = FALSE)
 }
 
 cat("Building workbook from", results_dir, "...\n")
-build_workbook(results_dir, out_path, db_path, "config/params.yml")
+params_path <- if (!is.null(opts$params)) opts$params else "config/params.yml"
+build_workbook(results_dir, out_path, db_path, params_path)
 
 # --- Read-back verification -------------------------------------------------
 expected_sheets <- c("Dashboard", "Ranked_Signals", "Metrics", "EquityCurve",
